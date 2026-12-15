@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-loop-x402-qr-growth
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.x402qrgrowth.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-loop-x402-qr-growth")
+  (:iri-base "https://itonami.cloud/ns/x402-qr-growth#")
+
+  (class :x402-qr-growth/MerchantPilot
+    (:extends [:kotoba/Resource])
+    (:implements [:x402-qr-growth/DomainGovernedArtifact])
+    (:primary-key :x402-qr-growth/entityId)
+    (:required [:x402-qr-growth/entityId :x402-qr-growth/merchantName :x402-qr-growth/qrCodeUrl :x402-qr-growth/network :x402-qr-growth/qualificationStatus :x402-qr-growth/printerAdapterReady :x402-qr-growth/lastObservedAt])
+    (:invariant "A MerchantPilot cannot transition to approved qualificationStatus without passing both printerAdapterReady and mainnet merchant qualificatio")
+    (:meaning "Governs the qualification and acceptance state machine for merchant QR payment pilots."))
+
+  (class :x402-qr-growth/SettlementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:x402-qr-growth/DomainGovernedArtifact])
+    (:primary-key :x402-qr-growth/entityId)
+    (:required [:x402-qr-growth/entityId :x402-qr-growth/txHash :x402-qr-growth/amountUsdc :x402-qr-growth/settledAt :x402-qr-growth/customerWalletHash :x402-qr-growth/merchantPilotId])
+    (:invariant "Every SettlementRecord must reference exactly one MerchantPilot and contain a non-empty txHash with amountUsdc > 0.")
+    (:meaning "Ensures that every SettlementRecord is traceable to a verified on-chain transaction and linked merchant pilot."))
+
+  (class :x402-qr-growth/IssuanceCommand
+    (:extends [:kotoba/Resource])
+    (:implements [:x402-qr-growth/DomainGovernedArtifact])
+    (:primary-key :x402-qr-growth/entityId)
+    (:required [:x402-qr-growth/entityId :x402-qr-growth/commandPayload :x402-qr-growth/claimedAt :x402-qr-growth/terminalId :x402-qr-growth/settlementRecordId :x402-qr-growth/acknowledged])
+    (:invariant "An IssuanceCommand cannot be claimed by a TerminalDevice whose authLevel is revoked or whose lastHeartbeatAt is older than 24 hours.")
+    (:meaning "Guarantees that issuance commands are only claimed by authenticated terminals with appropriate authLevel."))
+
+  (class :x402-qr-growth/TerminalDevice
+    (:extends [:kotoba/Resource])
+    (:implements [:x402-qr-growth/DomainGovernedArtifact])
+    (:primary-key :x402-qr-growth/entityId)
+    (:required [:x402-qr-growth/entityId :x402-qr-growth/deviceLabel :x402-qr-growth/authLevel :x402-qr-growth/lastHeartbeatAt :x402-qr-growth/durableReceiptCapable])
+    (:invariant "An ObservationCycle with httpStatus >= 400 must have uncertaintyScore >= 0.8; a reachable endpoint does not prove customer demand or physica")
+    (:meaning "Constrains observation uncertainty scores to prevent false confidence from unreachable endpoints."))
+
+  (class :x402-qr-growth/ObservationCycle
+    (:extends [:kotoba/Resource])
+    (:implements [:x402-qr-growth/DomainGovernedArtifact])
+    (:primary-key :x402-qr-growth/entityId)
+    (:required [:x402-qr-growth/entityId :x402-qr-growth/endpointUrl :x402-qr-growth/httpStatus :x402-qr-growth/bodyDigest :x402-qr-growth/observedAt :x402-qr-growth/uncertaintyScore])
+    (:invariant "A PrinterAdapter must have acceptanceGateStatus of passed before its parent MerchantPilot can be approved for mainnet deployment.")
+    (:meaning "Enforces ordered acceptance gating for printer adapters as a prerequisite for mainnet merchant qualification."))
+
+  (class :x402-qr-growth/PrinterAdapter
+    (:extends [:kotoba/Resource])
+    (:implements [:x402-qr-growth/DomainGovernedArtifact])
+    (:primary-key :x402-qr-growth/entityId)
+    (:required [:x402-qr-growth/entityId :x402-qr-growth/adapterModel :x402-qr-growth/acceptanceGateStatus :x402-qr-growth/installedAt :x402-qr-growth/merchantPilotId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical printer adapter attached to a merchant pilot location, subject to separate acceptance gating."))
+
+  (relation :x402-qr-growth/merchantPilotHasSettlementRecords
+    (:from :x402-qr-growth/MerchantPilot)
+    (:to :x402-qr-growth/SettlementRecord)
+    (:foreign-key :x402-qr-growth/entityId))
+
+  (relation :x402-qr-growth/settlementRecordTriggersIssuanceCommand
+    (:from :x402-qr-growth/SettlementRecord)
+    (:to :x402-qr-growth/IssuanceCommand)
+    (:foreign-key :x402-qr-growth/entityId))
+
+  (relation :x402-qr-growth/terminalDeviceClaimsIssuanceCommands
+    (:from :x402-qr-growth/TerminalDevice)
+    (:to :x402-qr-growth/IssuanceCommand)
+    (:foreign-key :x402-qr-growth/entityId))
+
+  (relation :x402-qr-growth/merchantPilotHasPrinterAdapters
+    (:from :x402-qr-growth/MerchantPilot)
+    (:to :x402-qr-growth/PrinterAdapter)
+    (:foreign-key :x402-qr-growth/entityId))
+
+  (relation :x402-qr-growth/observationCycleMonitorsMerchantPilot
+    (:from :x402-qr-growth/ObservationCycle)
+    (:to :x402-qr-growth/MerchantPilot)
+    (:foreign-key :x402-qr-growth/entityId))
+
+  (action :x402-qr-growth/register-merchant-pilot
+    (:target :x402-qr-growth/MerchantPilot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new merchant pilot record with initial qualification status and network assignment."))
+
+  (action :x402-qr-growth/record-settlement-event
+    (:target :x402-qr-growth/SettlementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference."))
+
+  (action :x402-qr-growth/claim-issuance-command
+    (:target :x402-qr-growth/IssuanceCommand)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Authenticate a terminal and bind it to claim a pending issuance command from a settlement."))
+
+  (action :x402-qr-growth/acknowledge-durable-receipt
+    (:target :x402-qr-growth/IssuanceCommand)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an issuance command as acknowledged by the terminal's durable receipt mechanism."))
+
+  (action :x402-qr-growth/run-observation-cycle
+    (:target :x402-qr-growth/ObservationCycle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty."))
+
+  (action :x402-qr-growth/update-printer-adapter-gate
+    (:target :x402-qr-growth/PrinterAdapter)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition the printer adapter acceptance gate status based on physical inspection results."))
+
+)
