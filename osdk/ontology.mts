@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-loop-x402-qr-growth under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,93 +128,24 @@ export const objMerchantPilot = defineObject({
   apiName: "MerchantPilot",
   displayName: "Merchant Pilot",
   pluralDisplayName: "Merchant Pilots",
-  description: "A qualified merchant display location running a QR payment pilot on Base Sepolia or mainnet.",
+  description: "A qualified merchant enrolled in the x402 QR payment pilot program, representing a physical or digital storefront accepting Base USDC payments via QR code.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     merchantName: str(),
-    qrCodeUrl: str(),
-    network: str(),
-    qualificationStatus: str(),
+    pilotStatus: str(),
+    registrationTimestamp: ts(),
+    mainnetQualified: bool(),
     printerAdapterReady: bool(),
-    lastObservedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSettlementRecord = defineObject({
-  apiName: "SettlementRecord",
-  displayName: "Settlement Record",
-  pluralDisplayName: "Settlement Records",
-  description: "An on-chain Base USDC settlement event recorded by the Nexus after customer wallet approval.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    txHash: str(),
-    amountUsdc: dbl(),
-    settledAt: ts(),
-    customerWalletHash: str(),
-    merchantPilotId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIssuanceCommand = defineObject({
-  apiName: "IssuanceCommand",
-  displayName: "Issuance Command",
-  pluralDisplayName: "Issuance Commands",
-  description: "A stable issuance command claimed by an authenticated terminal after settlement confirmation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    commandPayload: str(),
-    claimedAt: ts(),
-    terminalId: str(),
-    settlementRecordId: str(),
-    acknowledged: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTerminalDevice = defineObject({
-  apiName: "TerminalDevice",
-  displayName: "Terminal Device",
-  pluralDisplayName: "Terminal Devices",
-  description: "A physical or logical terminal device authenticated to claim and acknowledge issuance commands.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    deviceLabel: str(),
-    authLevel: str(),
-    lastHeartbeatAt: ts(),
-    durableReceiptCapable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +155,103 @@ export const objObservationCycle = defineObject({
   apiName: "ObservationCycle",
   displayName: "Observation Cycle",
   pluralDisplayName: "Observation Cycles",
-  description: "A bounded observation run that records endpoint status, body digest, timestamp, and uncertainty.",
+  description: "A bounded observation run against the x402.nexus QR capabilities endpoint, recording status, body digest, timestamp, and uncertainty.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     endpointUrl: str(),
-    httpStatus: int(),
+    responseStatus: int(),
     bodyDigest: str(),
-    observedAt: ts(),
+    observationTimestamp: ts(),
     uncertaintyScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIssuanceCommand = defineObject({
+  apiName: "IssuanceCommand",
+  displayName: "Issuance Command",
+  pluralDisplayName: "Issuance Commands",
+  description: "A stablecoin issuance command claimed by an authenticated terminal after settlement confirmation, binding the command to a validation digest.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    claimTimestamp: ts(),
+    settlementAmount: dbl(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSettlementRecord = defineObject({
+  apiName: "SettlementRecord",
+  displayName: "Settlement Record",
+  pluralDisplayName: "Settlement Records",
+  description: "An on-chain or off-chain settlement event recorded by the Nexus when a customer approves Base USDC payment via QR.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    transactionHash: str(),
+    settlementTimestamp: ts(),
+    usdcAmount: dbl(),
+    network: str(),
+    confirmed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTerminalDevice = defineObject({
+  apiName: "TerminalDevice",
+  displayName: "Terminal Device",
+  pluralDisplayName: "Terminal Devices",
+  description: "An authenticated physical terminal device that claims issuance commands and acknowledges durable receipts for QR payment fulfillment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    deviceSerial: str(),
+    authenticationLevel: str(),
+    lastHeartbeat: ts(),
+    online: bool(),
+    receiptAcknowledged: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,38 +261,42 @@ export const objPrinterAdapter = defineObject({
   apiName: "PrinterAdapter",
   displayName: "Printer Adapter",
   pluralDisplayName: "Printer Adapters",
-  description: "A physical printer adapter attached to a merchant pilot location, subject to separate acceptance gating.",
+  description: "A hardware adapter gate that controls physical receipt printing capability, serving as a separate acceptance gate for merchant qualification.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     adapterModel: str(),
-    acceptanceGateStatus: str(),
-    installedAt: ts(),
-    merchantPilotId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gateStatus: str(),
+    calibrationTimestamp: ts(),
+    printCapable: bool(),
+    firmwareVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkMerchantPilotHasSettlementRecords = defineLink({
-  apiName: "merchantPilotHasSettlementRecords",
+export const linkMerchantObservationCycles = defineLink({
+  apiName: "merchantObservationCycles",
   one: {
     object: objMerchantPilot,
     metadata: {
-      apiName: "settlementRecords",
-      displayName: "settlementRecords",
-      pluralDisplayName: "settlementRecords",
+      apiName: "observationCycles",
+      displayName: "observationCycles",
+      pluralDisplayName: "observationCycles",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSettlementRecord,
+    object: objObservationCycle,
     metadata: {
       apiName: "merchantPilot",
       displayName: "merchantPilot",
@@ -246,8 +307,8 @@ export const linkMerchantPilotHasSettlementRecords = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSettlementRecordTriggersIssuanceCommand = defineLink({
-  apiName: "settlementRecordTriggersIssuanceCommand",
+export const linkSettlementIssuanceCommands = defineLink({
+  apiName: "settlementIssuanceCommands",
   one: {
     object: objSettlementRecord,
     metadata: {
@@ -269,14 +330,14 @@ export const linkSettlementRecordTriggersIssuanceCommand = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTerminalDeviceClaimsIssuanceCommands = defineLink({
-  apiName: "terminalDeviceClaimsIssuanceCommands",
+export const linkTerminalIssuanceClaims = defineLink({
+  apiName: "terminalIssuanceClaims",
   one: {
     object: objTerminalDevice,
     metadata: {
-      apiName: "claimedIssuanceCommands",
-      displayName: "claimedIssuanceCommands",
-      pluralDisplayName: "claimedIssuanceCommands",
+      apiName: "claimedCommands",
+      displayName: "claimedCommands",
+      pluralDisplayName: "claimedCommands",
       visibility: "NORMAL",
     },
   },
@@ -292,8 +353,8 @@ export const linkTerminalDeviceClaimsIssuanceCommands = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMerchantPilotHasPrinterAdapters = defineLink({
-  apiName: "merchantPilotHasPrinterAdapters",
+export const linkMerchantPrinterAdapters = defineLink({
+  apiName: "merchantPrinterAdapters",
   one: {
     object: objMerchantPilot,
     metadata: {
@@ -315,97 +376,86 @@ export const linkMerchantPilotHasPrinterAdapters = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkObservationCycleMonitorsMerchantPilot = defineLink({
-  apiName: "observationCycleMonitorsMerchantPilot",
+export const linkTerminalSettlementRecords = defineLink({
+  apiName: "terminalSettlementRecords",
   one: {
-    object: objObservationCycle,
+    object: objTerminalDevice,
     metadata: {
-      apiName: "monitoredMerchantPilots",
-      displayName: "monitoredMerchantPilots",
-      pluralDisplayName: "monitoredMerchantPilots",
+      apiName: "settledRecords",
+      displayName: "settledRecords",
+      pluralDisplayName: "settledRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMerchantPilot,
+    object: objSettlementRecord,
     metadata: {
-      apiName: "observationCycle",
-      displayName: "observationCycle",
-      pluralDisplayName: "observationCycle",
+      apiName: "terminalDevice",
+      displayName: "terminalDevice",
+      pluralDisplayName: "terminalDevice",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "x402QrGrowthToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "x402QrGrowthGovernedRecords",
+      displayName: "x402QrGrowthGovernedRecords",
+      pluralDisplayName: "x402QrGrowthGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMerchantPilot,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "x402QrGrowthToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "x402QrGrowthDomainItems",
+      displayName: "x402QrGrowthDomainItems",
+      pluralDisplayName: "x402QrGrowthDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMerchantPilot,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterMerchantPilot = defineCreateObjectAction({
   objectType: objMerchantPilot,
   apiName: "register-merchant-pilot",
   displayName: "Register Merchant Pilot",
-  description: "Create a new merchant pilot record with initial qualification status and network assignment.",
+  description: "Registers a new merchant into the x402 QR payment pilot program, setting initial qualification status and recording registration timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     merchantName: reqStr(),
-    qrCodeUrl: reqStr(),
-    network: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordSettlementEvent = defineCreateObjectAction({
-  objectType: objSettlementRecord,
-  apiName: "record-settlement-event",
-  displayName: "Record Settlement Event",
-  description: "Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    txHash: reqStr(),
-    amountUsdc: reqDbl(),
-    settledAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionClaimIssuanceCommand = defineCreateObjectAction({
-  objectType: objIssuanceCommand,
-  apiName: "claim-issuance-command",
-  displayName: "Claim Issuance Command",
-  description: "Authenticate a terminal and bind it to claim a pending issuance command from a settlement.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    commandPayload: reqStr(),
-    claimedAt: reqTs(),
-    terminalId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAcknowledgeDurableReceipt = defineCreateObjectAction({
-  objectType: objIssuanceCommand,
-  apiName: "acknowledge-durable-receipt",
-  displayName: "Acknowledge Durable Receipt",
-  description: "Mark an issuance command as acknowledged by the terminal's durable receipt mechanism.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    commandPayload: reqStr(),
-    claimedAt: reqTs(),
-    terminalId: reqStr(),
+    pilotStatus: reqStr(),
+    registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +468,51 @@ export const actionRunObservationCycle = defineCreateObjectAction({
   objectType: objObservationCycle,
   apiName: "run-observation-cycle",
   displayName: "Run Observation Cycle",
-  description: "Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty.",
+  description: "Performs one bounded GET against the x402.nexus QR capabilities endpoint and records status, body digest, timestamp, and uncertainty.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     endpointUrl: reqStr(),
-    httpStatus: reqInt(),
+    responseStatus: reqInt(),
     bodyDigest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionClaimIssuanceCommand = defineCreateObjectAction({
+  objectType: objIssuanceCommand,
+  apiName: "claim-issuance-command",
+  displayName: "Claim Issuance Command",
+  description: "Allows an authenticated terminal device to claim a stablecoin issuance command after settlement confirmation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    claimTimestamp: reqTs(),
+    settlementAmount: reqDbl(),
+    statusLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordSettlementEvent = defineCreateObjectAction({
+  objectType: objSettlementRecord,
+  apiName: "record-settlement-event",
+  displayName: "Record Settlement Event",
+  description: "Records a Base USDC settlement event when a customer approves payment via QR code on the Nexus.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    transactionHash: reqStr(),
+    settlementTimestamp: reqTs(),
+    usdcAmount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -437,13 +525,32 @@ export const actionUpdatePrinterAdapterGate = defineCreateObjectAction({
   objectType: objPrinterAdapter,
   apiName: "update-printer-adapter-gate",
   displayName: "Update Printer Adapter Gate",
-  description: "Transition the printer adapter acceptance gate status based on physical inspection results.",
+  description: "Updates the gate status of a printer adapter, serving as a separate acceptance gate for merchant mainnet qualification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     adapterModel: reqStr(),
-    acceptanceGateStatus: reqStr(),
-    installedAt: reqTs(),
+    gateStatus: reqStr(),
+    calibrationTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAcknowledgeDurableReceipt = defineCreateObjectAction({
+  objectType: objTerminalDevice,
+  apiName: "acknowledge-durable-receipt",
+  displayName: "Acknowledge Durable Receipt",
+  description: "Marks a terminal device as having acknowledged its durable receipt for a claimed issuance command.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    deviceSerial: reqStr(),
+    authenticationLevel: reqStr(),
+    lastHeartbeat: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

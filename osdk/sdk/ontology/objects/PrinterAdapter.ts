@@ -17,15 +17,19 @@ import type {
 
 export namespace PrinterAdapter {
   export type PropertyKeys =
-    | 'acceptanceGateStatus'
     | 'adapterModel'
+    | 'calibrationTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'firmwareVersion'
+    | 'gateStatus'
     | 'governanceStatus'
-    | 'installedAt'
-    | 'merchantPilotId'
+    | 'ontologyVerificationState'
+    | 'printCapable'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,15 +41,21 @@ export namespace PrinterAdapter {
     /**
      *   property status: active
      *
-     *   display name: 'AcceptanceGateStatus'
-     */
-    readonly acceptanceGateStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'AdapterModel'
      */
     readonly adapterModel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CalibrationTimestamp'
+     */
+    readonly calibrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +83,39 @@ export namespace PrinterAdapter {
     /**
      *   property status: active
      *
+     *   display name: 'FirmwareVersion'
+     */
+    readonly firmwareVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GateStatus'
+     */
+    readonly gateStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'InstalledAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly installedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MerchantPilotId'
+     *   display name: 'PrintCapable'
      */
-    readonly merchantPilotId: $PropType['string'] | undefined;
+    readonly printCapable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface PrinterAdapter extends $ObjectTypeDefinition {
     strictProps: PrinterAdapter.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PrinterAdapter';
-    description: 'A physical printer adapter attached to a merchant pilot location, subject to separate acceptance gating.';
+    description: 'A hardware adapter gate that controls physical receipt printing capability, serving as a separate acceptance gate for merchant qualification.';
     displayName: 'Printer Adapter';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface PrinterAdapter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       merchantPilot: $ObjectMetadata.Link<MerchantPilot, false>;
@@ -154,15 +182,21 @@ export interface PrinterAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AcceptanceGateStatus'
-       */
-      acceptanceGateStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'AdapterModel'
        */
       adapterModel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CalibrationTimestamp'
+       */
+      calibrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +224,39 @@ export interface PrinterAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FirmwareVersion'
+       */
+      firmwareVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GateStatus'
+       */
+      gateStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'InstalledAt'
+       *   display name: 'OntologyVerificationState'
        */
-      installedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MerchantPilotId'
+       *   display name: 'PrintCapable'
        */
-      merchantPilotId: $PropertyDef<'string', 'nullable', 'single'>;
+      printCapable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

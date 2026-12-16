@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updatePrinterAdapterGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    acceptanceGateStatus: {
-      displayName: 'AcceptanceGateStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     adapterModel: {
       displayName: 'AdapterModel';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    calibrationTimestamp: {
+      displayName: 'CalibrationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,20 +53,38 @@ export namespace updatePrinterAdapterGate {
       nullable: false;
       type: 'string';
     };
+    firmwareVersion: {
+      displayName: 'FirmwareVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    gateStatus: {
+      displayName: 'GateStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    installedAt: {
-      displayName: 'InstalledAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    merchantPilotId: {
-      displayName: 'MerchantPilotId';
+    printCapable: {
+      displayName: 'PrintCapable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -80,12 +104,14 @@ export namespace updatePrinterAdapterGate {
   };
 
   /**
-   * Transition the printer adapter acceptance gate status based on physical inspection results.
+   * Updates the gate status of a printer adapter, serving as a separate acceptance gate for merchant mainnet qualification.
    */
   export interface Params {
-    readonly acceptanceGateStatus: ActionParam.PrimitiveType<'string'>;
-
     readonly adapterModel: ActionParam.PrimitiveType<'string'>;
+
+    readonly calibrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +121,17 @@ export namespace updatePrinterAdapterGate {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly firmwareVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly gateStatus: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly installedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly merchantPilotId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly printCapable?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace updatePrinterAdapterGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transition the printer adapter acceptance gate status based on physical inspection results.
+     * Updates the gate status of a printer adapter, serving as a separate acceptance gate for merchant mainnet qualification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updatePrinterAdapterGate.Params,
@@ -124,28 +156,32 @@ export namespace updatePrinterAdapterGate {
 }
 
 /**
- * Transition the printer adapter acceptance gate status based on physical inspection results.
+ * Updates the gate status of a printer adapter, serving as a separate acceptance gate for merchant mainnet qualification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} acceptanceGateStatus
  * @param {ActionParam.PrimitiveType<"string">} adapterModel
+ * @param {ActionParam.PrimitiveType<"timestamp">} calibrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} [firmwareVersion]
+ * @param {ActionParam.PrimitiveType<"string">} gateStatus
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} installedAt
- * @param {ActionParam.PrimitiveType<"string">} [merchantPilotId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [printCapable]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updatePrinterAdapterGate extends ActionDefinition<updatePrinterAdapterGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updatePrinterAdapterGate';
-    description: 'Transition the printer adapter acceptance gate status based on physical inspection results.';
+    description: 'Updates the gate status of a printer adapter, serving as a separate acceptance gate for merchant mainnet qualification.';
     displayName: 'Update Printer Adapter Gate';
     modifiedEntities: {
       PrinterAdapter: {

@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace claimIssuanceCommand {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    acknowledged: {
-      displayName: 'Acknowledged';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    claimedAt: {
-      displayName: 'ClaimedAt';
+    claimTimestamp: {
+      displayName: 'ClaimTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    commandPayload: {
-      displayName: 'CommandPayload';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,14 +53,26 @@ export namespace claimIssuanceCommand {
       nullable: false;
       type: 'string';
     };
-    settlementRecordId: {
-      displayName: 'SettlementRecordId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    terminalId: {
-      displayName: 'TerminalId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    settlementAmount: {
+      displayName: 'SettlementAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,14 +92,12 @@ export namespace claimIssuanceCommand {
   };
 
   /**
-   * Authenticate a terminal and bind it to claim a pending issuance command from a settlement.
+   * Allows an authenticated terminal device to claim a stablecoin issuance command after settlement confirmation.
    */
   export interface Params {
-    readonly acknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly claimedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly commandPayload: ActionParam.PrimitiveType<'string'>;
+    readonly claimTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +109,13 @@ export namespace claimIssuanceCommand {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly settlementRecordId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly terminalId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly settlementAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace claimIssuanceCommand {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Authenticate a terminal and bind it to claim a pending issuance command from a settlement.
+     * Allows an authenticated terminal device to claim a stablecoin issuance command after settlement confirmation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: claimIssuanceCommand.Params,
@@ -132,29 +140,30 @@ export namespace claimIssuanceCommand {
 }
 
 /**
- * Authenticate a terminal and bind it to claim a pending issuance command from a settlement.
+ * Allows an authenticated terminal device to claim a stablecoin issuance command after settlement confirmation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [acknowledged]
- * @param {ActionParam.PrimitiveType<"timestamp">} claimedAt
- * @param {ActionParam.PrimitiveType<"string">} commandPayload
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} claimTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [settlementRecordId]
- * @param {ActionParam.PrimitiveType<"string">} terminalId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} settlementAmount
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface claimIssuanceCommand extends ActionDefinition<claimIssuanceCommand.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'claimIssuanceCommand';
-    description: 'Authenticate a terminal and bind it to claim a pending issuance command from a settlement.';
+    description: 'Allows an authenticated terminal device to claim a stablecoin issuance command after settlement confirmation.';
     displayName: 'Claim Issuance Command';
     modifiedEntities: {
       IssuanceCommand: {

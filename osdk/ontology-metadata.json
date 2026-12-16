@@ -2,40 +2,31 @@
   "actionTypes": {
     "acknowledge-durable-receipt": {
       "apiName": "acknowledge-durable-receipt",
-      "description": "Mark an issuance command as acknowledged by the terminal's durable receipt mechanism.",
+      "description": "Marks a terminal device as having acknowledged its durable receipt for a claimed issuance command.",
       "displayName": "Acknowledge Durable Receipt",
       "operations": [
         {
-          "objectTypeApiName": "IssuanceCommand",
+          "objectTypeApiName": "TerminalDevice",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "acknowledged": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Acknowledged",
-          "required": false,
-          "typeClasses": []
-        },
-        "claimedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ClaimedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "commandPayload": {
+        "authenticationLevel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CommandPayload",
+          "displayName": "AuthenticationLevel",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -44,6 +35,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deviceSerial": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeviceSerial",
           "required": true,
           "typeClasses": []
         },
@@ -127,22 +127,49 @@
             }
           }
         },
-        "settlementRecordId": {
+        "lastHeartbeat": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "SettlementRecordId",
+          "displayName": "LastHeartbeat",
+          "required": true,
+          "typeClasses": []
+        },
+        "online": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Online",
           "required": false,
           "typeClasses": []
         },
-        "terminalId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TerminalId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "receiptAcknowledged": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ReceiptAcknowledged",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "claim-issuance-command": {
       "apiName": "claim-issuance-command",
-      "description": "Authenticate a terminal and bind it to claim a pending issuance command from a settlement.",
+      "description": "Allows an authenticated terminal device to claim a stablecoin issuance command after settlement confirmation.",
       "displayName": "Claim Issuance Command",
       "operations": [
         {
@@ -178,30 +205,21 @@
         }
       ],
       "parameters": {
-        "acknowledged": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Acknowledged",
-          "required": false,
-          "typeClasses": []
-        },
-        "claimedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ClaimedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "commandPayload": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CommandPayload",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "claimTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ClaimTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -294,21 +312,39 @@
             }
           }
         },
-        "settlementRecordId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SettlementRecordId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "terminalId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TerminalId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settlementAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SettlementAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +372,7 @@
     },
     "record-settlement-event": {
       "apiName": "record-settlement-event",
-      "description": "Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference.",
+      "description": "Records a Base USDC settlement event when a customer approves payment via QR code on the Nexus.",
       "displayName": "Record Settlement Event",
       "operations": [
         {
@@ -345,13 +381,22 @@
         }
       ],
       "parameters": {
-        "amountUsdc": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AmountUsdc",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confirmed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Confirmed",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -361,15 +406,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "customerWalletHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CustomerWalletHash",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -452,30 +488,48 @@
             }
           }
         },
-        "merchantPilotId": {
+        "network": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MerchantPilotId",
+          "displayName": "Network",
           "required": false,
           "typeClasses": []
         },
-        "settledAt": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settlementTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SettledAt",
+          "displayName": "SettlementTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "txHash": {
+        "transactionHash": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TxHash",
+          "displayName": "TransactionHash",
           "required": true,
           "typeClasses": []
         },
@@ -486,6 +540,15 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "usdcAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "UsdcAmount",
+          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -503,7 +566,7 @@
     },
     "register-merchant-pilot": {
       "apiName": "register-merchant-pilot",
-      "description": "Create a new merchant pilot record with initial qualification status and network assignment.",
+      "description": "Registers a new merchant into the x402 QR payment pilot program, setting initial qualification status and recording registration timestamp.",
       "displayName": "Register Merchant Pilot",
       "operations": [
         {
@@ -512,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,12 +673,12 @@
             }
           }
         },
-        "lastObservedAt": {
+        "mainnetQualified": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastObservedAt",
+          "displayName": "MainnetQualified",
           "required": false,
           "typeClasses": []
         },
@@ -619,12 +691,21 @@
           "required": true,
           "typeClasses": []
         },
-        "network": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Network",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pilotStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PilotStatus",
           "required": true,
           "typeClasses": []
         },
@@ -637,21 +718,21 @@
           "required": false,
           "typeClasses": []
         },
-        "qrCodeUrl": {
+        "registrationTimestamp": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "QrCodeUrl",
+          "displayName": "RegistrationTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "qualificationStatus": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "QualificationStatus",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -679,7 +760,7 @@
     },
     "run-observation-cycle": {
       "apiName": "run-observation-cycle",
-      "description": "Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty.",
+      "description": "Performs one bounded GET against the x402.nexus QR capabilities endpoint and records status, body digest, timestamp, and uncertainty.",
       "displayName": "Run Observation Cycle",
       "operations": [
         {
@@ -695,6 +776,15 @@
           "description": "",
           "displayName": "BodyDigest",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -795,22 +885,40 @@
             }
           }
         },
-        "httpStatus": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "HttpStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "observedAt": {
+        "observationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ObservedAt",
+          "displayName": "ObservationTimestamp",
           "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "responseStatus": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ResponseStatus",
+          "required": true,
           "typeClasses": []
         },
         "uncertaintyScore": {
@@ -846,7 +954,7 @@
     },
     "update-printer-adapter-gate": {
       "apiName": "update-printer-adapter-gate",
-      "description": "Transition the printer adapter acceptance gate status based on physical inspection results.",
+      "description": "Updates the gate status of a printer adapter, serving as a separate acceptance gate for merchant mainnet qualification.",
       "displayName": "Update Printer Adapter Gate",
       "operations": [
         {
@@ -855,15 +963,6 @@
         }
       ],
       "parameters": {
-        "acceptanceGateStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AcceptanceGateStatus",
-          "required": true,
-          "typeClasses": []
-        },
         "adapterModel": {
           "dataType": {
             "type": "string"
@@ -871,6 +970,24 @@
           "description": "",
           "displayName": "AdapterModel",
           "required": true,
+          "typeClasses": []
+        },
+        "calibrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CalibrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -927,6 +1044,24 @@
             }
           }
         },
+        "firmwareVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FirmwareVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "gateStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GateStatus",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -962,21 +1097,30 @@
             }
           }
         },
-        "installedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "InstalledAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "merchantPilotId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MerchantPilotId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "printCapable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "PrintCapable",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -1005,117 +1149,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-loop-x402-qr-growth under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "IssuanceCommand": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1128,7 +1264,7 @@
           "cardinality": "ONE",
           "displayName": "settlementRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SettlementRecord.settlement-record-triggers-issuance-command.IssuanceCommand",
+          "linkTypeRid": "ri.SettlementRecord.settlement-issuance-commands.IssuanceCommand",
           "objectTypeApiName": "SettlementRecord",
           "status": "ACTIVE"
         },
@@ -1137,7 +1273,7 @@
           "cardinality": "ONE",
           "displayName": "terminalDevice",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TerminalDevice.terminal-device-claims-issuance-commands.IssuanceCommand",
+          "linkTypeRid": "ri.TerminalDevice.terminal-issuance-claims.IssuanceCommand",
           "objectTypeApiName": "TerminalDevice",
           "status": "ACTIVE"
         }
@@ -1146,7 +1282,7 @@
         "aliases": [],
         "apiName": "IssuanceCommand",
         "datasources": [],
-        "description": "A stable issuance command claimed by an authenticated terminal after settlement confirmation.",
+        "description": "A stablecoin issuance command claimed by an authenticated terminal after settlement confirmation, binding the command to a validation digest.",
         "displayName": "Issuance Command",
         "icon": {
           "color": "#2D72D2",
@@ -1156,36 +1292,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "acknowledged": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Acknowledged",
-            "rid": "ri.IssuanceCommand.acknowledged",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "claimedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ClaimedAt",
-            "rid": "ri.IssuanceCommand.claimedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "commandPayload": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CommandPayload",
-            "rid": "ri.IssuanceCommand.commandPayload",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IssuanceCommand.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "claimTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ClaimTimestamp",
+            "rid": "ri.IssuanceCommand.claimTimestamp",
             "status": {
               "type": "active"
             },
@@ -1252,24 +1376,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settlementRecordId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SettlementRecordId",
-            "rid": "ri.IssuanceCommand.settlementRecordId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IssuanceCommand.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "terminalId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TerminalId",
-            "rid": "ri.IssuanceCommand.terminalId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IssuanceCommand.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SettlementAmount",
+            "rid": "ri.IssuanceCommand.settlementAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.IssuanceCommand.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1310,7 +1458,7 @@
     "MerchantPilot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1319,28 +1467,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "settlementRecords",
+          "apiName": "observationCycles",
           "cardinality": "MANY",
-          "displayName": "settlementRecords",
-          "linkTypeRid": "ri.MerchantPilot.merchant-pilot-has-settlement-records.SettlementRecord",
-          "objectTypeApiName": "SettlementRecord",
+          "displayName": "observationCycles",
+          "linkTypeRid": "ri.MerchantPilot.merchant-observation-cycles.ObservationCycle",
+          "objectTypeApiName": "ObservationCycle",
           "status": "ACTIVE"
         },
         {
           "apiName": "printerAdapters",
           "cardinality": "MANY",
           "displayName": "printerAdapters",
-          "linkTypeRid": "ri.MerchantPilot.merchant-pilot-has-printer-adapters.PrinterAdapter",
+          "linkTypeRid": "ri.MerchantPilot.merchant-printer-adapters.PrinterAdapter",
           "objectTypeApiName": "PrinterAdapter",
           "status": "ACTIVE"
         },
         {
-          "apiName": "observationCycle",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "observationCycle",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ObservationCycle.observation-cycle-monitors-merchant-pilot.MerchantPilot",
-          "objectTypeApiName": "ObservationCycle",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.x402-qr-growth-to-repository-anchor.MerchantPilot",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.x402-qr-growth-to-canonical-parent.MerchantPilot",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1348,7 +1505,7 @@
         "aliases": [],
         "apiName": "MerchantPilot",
         "datasources": [],
-        "description": "A qualified merchant display location running a QR payment pilot on Base Sepolia or mainnet.",
+        "description": "A qualified merchant enrolled in the x402 QR payment pilot program, representing a physical or digital storefront accepting Base USDC payments via QR code.",
         "displayName": "Merchant Pilot",
         "icon": {
           "color": "#2D72D2",
@@ -1358,6 +1515,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MerchantPilot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1418,12 +1587,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastObservedAt": {
+          "mainnetQualified": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastObservedAt",
-            "rid": "ri.MerchantPilot.lastObservedAt",
+            "displayName": "MainnetQualified",
+            "rid": "ri.MerchantPilot.mainnetQualified",
             "status": {
               "type": "active"
             },
@@ -1442,12 +1611,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "network": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Network",
-            "rid": "ri.MerchantPilot.network",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MerchantPilot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pilotStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PilotStatus",
+            "rid": "ri.MerchantPilot.pilotStatus",
             "status": {
               "type": "active"
             },
@@ -1466,24 +1647,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "qrCodeUrl": {
+          "registrationTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "QrCodeUrl",
-            "rid": "ri.MerchantPilot.qrCodeUrl",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.MerchantPilot.registrationTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "qualificationStatus": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "QualificationStatus",
-            "rid": "ri.MerchantPilot.qualificationStatus",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MerchantPilot.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1524,7 +1705,7 @@
     "ObservationCycle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1533,10 +1714,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "monitoredMerchantPilots",
-          "cardinality": "MANY",
-          "displayName": "monitoredMerchantPilots",
-          "linkTypeRid": "ri.ObservationCycle.observation-cycle-monitors-merchant-pilot.MerchantPilot",
+          "apiName": "merchantPilot",
+          "cardinality": "ONE",
+          "displayName": "merchantPilot",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MerchantPilot.merchant-observation-cycles.ObservationCycle",
           "objectTypeApiName": "MerchantPilot",
           "status": "ACTIVE"
         }
@@ -1545,7 +1727,7 @@
         "aliases": [],
         "apiName": "ObservationCycle",
         "datasources": [],
-        "description": "A bounded observation run that records endpoint status, body digest, timestamp, and uncertainty.",
+        "description": "A bounded observation run against the x402.nexus QR capabilities endpoint, recording status, body digest, timestamp, and uncertainty.",
         "displayName": "Observation Cycle",
         "icon": {
           "color": "#2D72D2",
@@ -1561,6 +1743,18 @@
             },
             "displayName": "BodyDigest",
             "rid": "ri.ObservationCycle.bodyDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ObservationCycle.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1639,24 +1833,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "httpStatus": {
+          "observationTimestamp": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "HttpStatus",
-            "rid": "ri.ObservationCycle.httpStatus",
+            "displayName": "ObservationTimestamp",
+            "rid": "ri.ObservationCycle.observationTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ObservedAt",
-            "rid": "ri.ObservationCycle.observedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ObservationCycle.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ObservationCycle.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "responseStatus": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ResponseStatus",
+            "rid": "ri.ObservationCycle.responseStatus",
             "status": {
               "type": "active"
             },
@@ -1709,7 +1927,7 @@
     "PrinterAdapter": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1722,7 +1940,7 @@
           "cardinality": "ONE",
           "displayName": "merchantPilot",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MerchantPilot.merchant-pilot-has-printer-adapters.PrinterAdapter",
+          "linkTypeRid": "ri.MerchantPilot.merchant-printer-adapters.PrinterAdapter",
           "objectTypeApiName": "MerchantPilot",
           "status": "ACTIVE"
         }
@@ -1731,7 +1949,7 @@
         "aliases": [],
         "apiName": "PrinterAdapter",
         "datasources": [],
-        "description": "A physical printer adapter attached to a merchant pilot location, subject to separate acceptance gating.",
+        "description": "A hardware adapter gate that controls physical receipt printing capability, serving as a separate acceptance gate for merchant qualification.",
         "displayName": "Printer Adapter",
         "icon": {
           "color": "#2D72D2",
@@ -1741,24 +1959,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "acceptanceGateStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AcceptanceGateStatus",
-            "rid": "ri.PrinterAdapter.acceptanceGateStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "adapterModel": {
             "dataType": {
               "type": "string"
             },
             "displayName": "AdapterModel",
             "rid": "ri.PrinterAdapter.adapterModel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "calibrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CalibrationTimestamp",
+            "rid": "ri.PrinterAdapter.calibrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PrinterAdapter.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1813,6 +2043,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "firmwareVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FirmwareVersion",
+            "rid": "ri.PrinterAdapter.firmwareVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "gateStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GateStatus",
+            "rid": "ri.PrinterAdapter.gateStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1825,24 +2079,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "installedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "InstalledAt",
-            "rid": "ri.PrinterAdapter.installedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PrinterAdapter.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "merchantPilotId": {
+          "printCapable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "PrintCapable",
+            "rid": "ri.PrinterAdapter.printCapable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MerchantPilotId",
-            "rid": "ri.PrinterAdapter.merchantPilotId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PrinterAdapter.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1883,7 +2149,7 @@
     "SettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1892,20 +2158,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "merchantPilot",
-          "cardinality": "ONE",
-          "displayName": "merchantPilot",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MerchantPilot.merchant-pilot-has-settlement-records.SettlementRecord",
-          "objectTypeApiName": "MerchantPilot",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "issuanceCommands",
           "cardinality": "MANY",
           "displayName": "issuanceCommands",
-          "linkTypeRid": "ri.SettlementRecord.settlement-record-triggers-issuance-command.IssuanceCommand",
+          "linkTypeRid": "ri.SettlementRecord.settlement-issuance-commands.IssuanceCommand",
           "objectTypeApiName": "IssuanceCommand",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "terminalDevice",
+          "cardinality": "ONE",
+          "displayName": "terminalDevice",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.TerminalDevice.terminal-settlement-records.SettlementRecord",
+          "objectTypeApiName": "TerminalDevice",
           "status": "ACTIVE"
         }
       ],
@@ -1913,7 +2179,7 @@
         "aliases": [],
         "apiName": "SettlementRecord",
         "datasources": [],
-        "description": "An on-chain Base USDC settlement event recorded by the Nexus after customer wallet approval.",
+        "description": "An on-chain or off-chain settlement event recorded by the Nexus when a customer approves Base USDC payment via QR.",
         "displayName": "Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1923,12 +2189,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "amountUsdc": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AmountUsdc",
-            "rid": "ri.SettlementRecord.amountUsdc",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confirmed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Confirmed",
+            "rid": "ri.SettlementRecord.confirmed",
             "status": {
               "type": "active"
             },
@@ -1941,18 +2219,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.SettlementRecord.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "customerWalletHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CustomerWalletHash",
-            "rid": "ri.SettlementRecord.customerWalletHash",
             "status": {
               "type": "active"
             },
@@ -2007,36 +2273,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "merchantPilotId": {
+          "network": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MerchantPilotId",
-            "rid": "ri.SettlementRecord.merchantPilotId",
+            "displayName": "Network",
+            "rid": "ri.SettlementRecord.network",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settledAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SettledAt",
-            "rid": "ri.SettlementRecord.settledAt",
+            "displayName": "SettlementTimestamp",
+            "rid": "ri.SettlementRecord.settlementTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "txHash": {
+          "transactionHash": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TxHash",
-            "rid": "ri.SettlementRecord.txHash",
+            "displayName": "TransactionHash",
+            "rid": "ri.SettlementRecord.transactionHash",
             "status": {
               "type": "active"
             },
@@ -2049,6 +2339,18 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.SettlementRecord.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "usdcAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "UsdcAmount",
+            "rid": "ri.SettlementRecord.usdcAmount",
             "status": {
               "type": "active"
             },
@@ -2077,7 +2379,7 @@
     "TerminalDevice": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2086,11 +2388,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "claimedIssuanceCommands",
+          "apiName": "claimedCommands",
           "cardinality": "MANY",
-          "displayName": "claimedIssuanceCommands",
-          "linkTypeRid": "ri.TerminalDevice.terminal-device-claims-issuance-commands.IssuanceCommand",
+          "displayName": "claimedCommands",
+          "linkTypeRid": "ri.TerminalDevice.terminal-issuance-claims.IssuanceCommand",
           "objectTypeApiName": "IssuanceCommand",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "settledRecords",
+          "cardinality": "MANY",
+          "displayName": "settledRecords",
+          "linkTypeRid": "ri.TerminalDevice.terminal-settlement-records.SettlementRecord",
+          "objectTypeApiName": "SettlementRecord",
           "status": "ACTIVE"
         }
       ],
@@ -2098,7 +2408,7 @@
         "aliases": [],
         "apiName": "TerminalDevice",
         "datasources": [],
-        "description": "A physical or logical terminal device authenticated to claim and acknowledge issuance commands.",
+        "description": "An authenticated physical terminal device that claims issuance commands and acknowledges durable receipts for QR payment fulfillment.",
         "displayName": "Terminal Device",
         "icon": {
           "color": "#2D72D2",
@@ -2108,12 +2418,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authLevel": {
+          "authenticationLevel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthLevel",
-            "rid": "ri.TerminalDevice.authLevel",
+            "displayName": "AuthenticationLevel",
+            "rid": "ri.TerminalDevice.authenticationLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TerminalDevice.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2132,24 +2454,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deviceLabel": {
+          "deviceSerial": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeviceLabel",
-            "rid": "ri.TerminalDevice.deviceLabel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "durableReceiptCapable": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "DurableReceiptCapable",
-            "rid": "ri.TerminalDevice.durableReceiptCapable",
+            "displayName": "DeviceSerial",
+            "rid": "ri.TerminalDevice.deviceSerial",
             "status": {
               "type": "active"
             },
@@ -2204,12 +2514,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHeartbeatAt": {
+          "lastHeartbeat": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHeartbeatAt",
-            "rid": "ri.TerminalDevice.lastHeartbeatAt",
+            "displayName": "LastHeartbeat",
+            "rid": "ri.TerminalDevice.lastHeartbeat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "online": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Online",
+            "rid": "ri.TerminalDevice.online",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TerminalDevice.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "receiptAcknowledged": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ReceiptAcknowledged",
+            "rid": "ri.TerminalDevice.receiptAcknowledged",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TerminalDevice.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2246,54 +2604,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "x402QrGrowthGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "x402QrGrowthGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.x402-qr-growth-to-repository-anchor.MerchantPilot",
+          "objectTypeApiName": "MerchantPilot",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "x402QrGrowthDomainItems",
+          "cardinality": "MANY",
+          "displayName": "x402QrGrowthDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.x402-qr-growth-to-canonical-parent.MerchantPilot",
+          "objectTypeApiName": "MerchantPilot",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiLoopX402QrGrowth",
-    "description": "Ontology for tracking merchant QR payment pilots, Base USDC settlement records, terminal issuance commands, and observation cycles within the x402.nexus growth loop.",
+    "description": "Ontology for qualifying merchants, observing QR payment endpoints, issuing stablecoin settlement commands, and managing terminal device issuance through the x402.nexus payment loop.",
     "displayName": "x402 QR Payment Growth Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-loop-x402-qr-growth-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

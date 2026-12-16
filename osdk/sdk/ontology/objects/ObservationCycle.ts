@@ -18,20 +18,23 @@ import type {
 export namespace ObservationCycle {
   export type PropertyKeys =
     | 'bodyDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointUrl'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'httpStatus'
-    | 'observedAt'
+    | 'observationTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'responseStatus'
     | 'uncertaintyScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly monitoredMerchantPilots: MerchantPilot.ObjectSet;
+    readonly merchantPilot: $SingleLinkAccessor<MerchantPilot>;
   }
 
   export interface Props {
@@ -41,6 +44,12 @@ export namespace ObservationCycle {
      *   display name: 'BodyDigest'
      */
     readonly bodyDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +89,27 @@ export namespace ObservationCycle {
     /**
      *   property status: active
      *
-     *   display name: 'HttpStatus'
+     *   display name: 'ObservationTimestamp'
      */
-    readonly httpStatus: $PropType['integer'] | undefined;
+    readonly observationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseStatus'
+     */
+    readonly responseStatus: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ObservationCycle extends $ObjectTypeDefinition {
     strictProps: ObservationCycle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ObservationCycle';
-    description: 'A bounded observation run that records endpoint status, body digest, timestamp, and uncertainty.';
+    description: 'A bounded observation run against the x402.nexus QR capabilities endpoint, recording status, body digest, timestamp, and uncertainty.';
     displayName: 'Observation Cycle';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ObservationCycle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      monitoredMerchantPilots: $ObjectMetadata.Link<MerchantPilot, true>;
+      merchantPilot: $ObjectMetadata.Link<MerchantPilot, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,6 +185,12 @@ export interface ObservationCycle extends $ObjectTypeDefinition {
        *   display name: 'BodyDigest'
        */
       bodyDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +230,27 @@ export interface ObservationCycle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HttpStatus'
+       *   display name: 'ObservationTimestamp'
        */
-      httpStatus: $PropertyDef<'integer', 'nullable', 'single'>;
+      observationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseStatus'
+       */
+      responseStatus: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
