@@ -11,22 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace acknowledgeDurableReceipt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    acknowledged: {
-      displayName: 'Acknowledged';
+    authenticationLevel: {
+      displayName: 'AuthenticationLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    claimedAt: {
-      displayName: 'ClaimedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    commandPayload: {
-      displayName: 'CommandPayload';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -34,6 +28,12 @@ export namespace acknowledgeDurableReceipt {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deviceSerial: {
+      displayName: 'DeviceSerial';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,16 +59,34 @@ export namespace acknowledgeDurableReceipt {
       nullable: false;
       type: 'string';
     };
-    settlementRecordId: {
-      displayName: 'SettlementRecordId';
+    lastHeartbeat: {
+      displayName: 'LastHeartbeat';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    online: {
+      displayName: 'Online';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    terminalId: {
-      displayName: 'TerminalId';
+    receiptAcknowledged: {
+      displayName: 'ReceiptAcknowledged';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +104,16 @@ export namespace acknowledgeDurableReceipt {
   };
 
   /**
-   * Mark an issuance command as acknowledged by the terminal's durable receipt mechanism.
+   * Marks a terminal device as having acknowledged its durable receipt for a claimed issuance command.
    */
   export interface Params {
-    readonly acknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly authenticationLevel: ActionParam.PrimitiveType<'string'>;
 
-    readonly claimedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly commandPayload: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deviceSerial: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +123,15 @@ export namespace acknowledgeDurableReceipt {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly settlementRecordId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastHeartbeat: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly terminalId: ActionParam.PrimitiveType<'string'>;
+    readonly online?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly receiptAcknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace acknowledgeDurableReceipt {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark an issuance command as acknowledged by the terminal's durable receipt mechanism.
+     * Marks a terminal device as having acknowledged its durable receipt for a claimed issuance command.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: acknowledgeDurableReceipt.Params,
@@ -132,32 +156,35 @@ export namespace acknowledgeDurableReceipt {
 }
 
 /**
- * Mark an issuance command as acknowledged by the terminal's durable receipt mechanism.
+ * Marks a terminal device as having acknowledged its durable receipt for a claimed issuance command.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [acknowledged]
- * @param {ActionParam.PrimitiveType<"timestamp">} claimedAt
- * @param {ActionParam.PrimitiveType<"string">} commandPayload
+ * @param {ActionParam.PrimitiveType<"string">} authenticationLevel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} deviceSerial
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [settlementRecordId]
- * @param {ActionParam.PrimitiveType<"string">} terminalId
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastHeartbeat
+ * @param {ActionParam.PrimitiveType<"boolean">} [online]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [receiptAcknowledged]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface acknowledgeDurableReceipt extends ActionDefinition<acknowledgeDurableReceipt.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'acknowledgeDurableReceipt';
-    description: "Mark an issuance command as acknowledged by the terminal's durable receipt mechanism.";
+    description: 'Marks a terminal device as having acknowledged its durable receipt for a claimed issuance command.';
     displayName: 'Acknowledge Durable Receipt';
     modifiedEntities: {
-      IssuanceCommand: {
+      TerminalDevice: {
         created: true;
         modified: false;
       };

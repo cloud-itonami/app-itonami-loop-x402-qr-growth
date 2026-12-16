@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IssuanceCommand } from './IssuanceCommand.js';
+import type { SettlementRecord } from './SettlementRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,40 @@ import type {
 
 export namespace TerminalDevice {
   export type PropertyKeys =
-    | 'authLevel'
+    | 'authenticationLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deviceLabel'
-    | 'durableReceiptCapable'
+    | 'deviceSerial'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastHeartbeatAt'
+    | 'lastHeartbeat'
+    | 'online'
+    | 'ontologyVerificationState'
+    | 'receiptAcknowledged'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly claimedIssuanceCommands: IssuanceCommand.ObjectSet;
+    readonly claimedCommands: IssuanceCommand.ObjectSet;
+    readonly settledRecords: SettlementRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthLevel'
+     *   display name: 'AuthenticationLevel'
      */
-    readonly authLevel: $PropType['string'] | undefined;
+    readonly authenticationLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,15 +61,9 @@ export namespace TerminalDevice {
     /**
      *   property status: active
      *
-     *   display name: 'DeviceLabel'
+     *   display name: 'DeviceSerial'
      */
-    readonly deviceLabel: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DurableReceiptCapable'
-     */
-    readonly durableReceiptCapable: $PropType['boolean'] | undefined;
+    readonly deviceSerial: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +91,33 @@ export namespace TerminalDevice {
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeatAt'
+     *   display name: 'LastHeartbeat'
      */
-    readonly lastHeartbeatAt: $PropType['timestamp'] | undefined;
+    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Online'
+     */
+    readonly online: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReceiptAcknowledged'
+     */
+    readonly receiptAcknowledged: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface TerminalDevice extends $ObjectTypeDefinition {
     strictProps: TerminalDevice.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TerminalDevice';
-    description: 'A physical or logical terminal device authenticated to claim and acknowledge issuance commands.';
+    description: 'An authenticated physical terminal device that claims issuance commands and acknowledges durable receipts for QR payment fulfillment.';
     displayName: 'Terminal Device';
     icon: {
       type: 'blueprint';
@@ -139,13 +169,14 @@ export interface TerminalDevice extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claimedIssuanceCommands: $ObjectMetadata.Link<IssuanceCommand, true>;
+      claimedCommands: $ObjectMetadata.Link<IssuanceCommand, true>;
+      settledRecords: $ObjectMetadata.Link<SettlementRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +185,15 @@ export interface TerminalDevice extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthLevel'
+       *   display name: 'AuthenticationLevel'
        */
-      authLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      authenticationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,15 +203,9 @@ export interface TerminalDevice extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeviceLabel'
+       *   display name: 'DeviceSerial'
        */
-      deviceLabel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DurableReceiptCapable'
-       */
-      durableReceiptCapable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      deviceSerial: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +233,33 @@ export interface TerminalDevice extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeatAt'
+       *   display name: 'LastHeartbeat'
        */
-      lastHeartbeatAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Online'
+       */
+      online: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReceiptAcknowledged'
+       */
+      receiptAcknowledged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

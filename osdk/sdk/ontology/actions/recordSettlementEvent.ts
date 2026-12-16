@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordSettlementEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    amountUsdc: {
-      displayName: 'AmountUsdc';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
+    };
+    confirmed: {
+      displayName: 'Confirmed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    customerWalletHash: {
-      displayName: 'CustomerWalletHash';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,20 +53,32 @@ export namespace recordSettlementEvent {
       nullable: false;
       type: 'string';
     };
-    merchantPilotId: {
-      displayName: 'MerchantPilotId';
+    network: {
+      displayName: 'Network';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    settledAt: {
-      displayName: 'SettledAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    settlementTimestamp: {
+      displayName: 'SettlementTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    txHash: {
-      displayName: 'TxHash';
+    transactionHash: {
+      displayName: 'TransactionHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,6 +89,12 @@ export namespace recordSettlementEvent {
       nullable: true;
       type: 'timestamp';
     };
+    usdcAmount: {
+      displayName: 'UsdcAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
@@ -86,14 +104,14 @@ export namespace recordSettlementEvent {
   };
 
   /**
-   * Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference.
+   * Records a Base USDC settlement event when a customer approves payment via QR code on the Nexus.
    */
   export interface Params {
-    readonly amountUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly customerWalletHash?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,13 +121,19 @@ export namespace recordSettlementEvent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly merchantPilotId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly network?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly settledAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly txHash: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly settlementTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly transactionHash: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly usdcAmount: ActionParam.PrimitiveType<'double'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +141,7 @@ export namespace recordSettlementEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference.
+     * Records a Base USDC settlement event when a customer approves payment via QR code on the Nexus.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordSettlementEvent.Params,
@@ -132,29 +156,32 @@ export namespace recordSettlementEvent {
 }
 
 /**
- * Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference.
+ * Records a Base USDC settlement event when a customer approves payment via QR code on the Nexus.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} amountUsdc
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [confirmed]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [customerWalletHash]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [merchantPilotId]
- * @param {ActionParam.PrimitiveType<"timestamp">} settledAt
- * @param {ActionParam.PrimitiveType<"string">} txHash
+ * @param {ActionParam.PrimitiveType<"string">} [network]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} settlementTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} transactionHash
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"double">} usdcAmount
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordSettlementEvent extends ActionDefinition<recordSettlementEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordSettlementEvent';
-    description: 'Log an on-chain Base USDC settlement with transaction hash, amount, and customer wallet reference.';
+    description: 'Records a Base USDC settlement event when a customer approves payment via QR code on the Nexus.';
     displayName: 'Record Settlement Event';
     modifiedEntities: {
       SettlementRecord: {

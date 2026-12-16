@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-loop-x402-qr-growth
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.x402qrgrowth.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-loop-x402-qr-growth")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 1612)
+    (:md/sha256 "5a37af01f7cb7985901f48e060c0664d25e690eaa493e8bcc92b4eb9187526f8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/operating-contract.md")
+    (:md/role :doc)
+    (:md/bytes 2303)
+    (:md/sha256 "ba7570c87baf4893574a92e9c7cc810d8491bc121f222e7f752125737edf8815"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 5184)
+    (:md/sha256 "41bff2c13f6c8e969815c1cfe3befe56f1c4a395371626bf0fa2f1adcb71bd2c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "reports/2026-09-06-initial-release.md")
+    (:md/role :doc)
+    (:md/bytes 1681)
+    (:md/sha256 "0f7759a1b5557662983ff5745e70067adae0e6baa4d7e9d197d768a146cfdbe8"))
+
+)

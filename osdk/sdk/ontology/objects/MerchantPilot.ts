@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SettlementRecord } from './SettlementRecord.js';
-import type { PrinterAdapter } from './PrinterAdapter.js';
 import type { ObservationCycle } from './ObservationCycle.js';
+import type { PrinterAdapter } from './PrinterAdapter.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +20,36 @@ import type {
 
 export namespace MerchantPilot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastObservedAt'
+    | 'mainnetQualified'
     | 'merchantName'
-    | 'network'
+    | 'ontologyVerificationState'
+    | 'pilotStatus'
     | 'printerAdapterReady'
-    | 'qrCodeUrl'
-    | 'qualificationStatus'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observationCycle: $SingleLinkAccessor<ObservationCycle>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly observationCycles: ObservationCycle.ObjectSet;
     readonly printerAdapters: PrinterAdapter.ObjectSet;
-    readonly settlementRecords: SettlementRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +83,9 @@ export namespace MerchantPilot {
     /**
      *   property status: active
      *
-     *   display name: 'LastObservedAt'
+     *   display name: 'MainnetQualified'
      */
-    readonly lastObservedAt: $PropType['timestamp'] | undefined;
+    readonly mainnetQualified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +95,15 @@ export namespace MerchantPilot {
     /**
      *   property status: active
      *
-     *   display name: 'Network'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly network: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PilotStatus'
+     */
+    readonly pilotStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,15 +113,15 @@ export namespace MerchantPilot {
     /**
      *   property status: active
      *
-     *   display name: 'QrCodeUrl'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly qrCodeUrl: $PropType['string'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QualificationStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly qualificationStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +164,7 @@ export interface MerchantPilot extends $ObjectTypeDefinition {
     strictProps: MerchantPilot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MerchantPilot';
-    description: 'A qualified merchant display location running a QR payment pilot on Base Sepolia or mainnet.';
+    description: 'A qualified merchant enrolled in the x402 QR payment pilot program, representing a physical or digital storefront accepting Base USDC payments via QR code.';
     displayName: 'Merchant Pilot';
     icon: {
       type: 'blueprint';
@@ -157,20 +173,27 @@ export interface MerchantPilot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observationCycle: $ObjectMetadata.Link<ObservationCycle, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      observationCycles: $ObjectMetadata.Link<ObservationCycle, true>;
       printerAdapters: $ObjectMetadata.Link<PrinterAdapter, true>;
-      settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +227,9 @@ export interface MerchantPilot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastObservedAt'
+       *   display name: 'MainnetQualified'
        */
-      lastObservedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mainnetQualified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,9 +239,15 @@ export interface MerchantPilot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Network'
+       *   display name: 'OntologyVerificationState'
        */
-      network: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PilotStatus'
+       */
+      pilotStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,15 +257,15 @@ export interface MerchantPilot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'QrCodeUrl'
+       *   display name: 'RegistrationTimestamp'
        */
-      qrCodeUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QualificationStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      qualificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

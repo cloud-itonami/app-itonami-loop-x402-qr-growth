@@ -17,6 +17,12 @@ export namespace runObservationCycle {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,17 +59,29 @@ export namespace runObservationCycle {
       nullable: false;
       type: 'string';
     };
-    httpStatus: {
-      displayName: 'HttpStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    observedAt: {
-      displayName: 'ObservedAt';
+    observationTimestamp: {
+      displayName: 'ObservationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    responseStatus: {
+      displayName: 'ResponseStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     uncertaintyScore: {
       displayName: 'UncertaintyScore';
@@ -86,10 +104,12 @@ export namespace runObservationCycle {
   };
 
   /**
-   * Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty.
+   * Performs one bounded GET against the x402.nexus QR capabilities endpoint and records status, body digest, timestamp, and uncertainty.
    */
   export interface Params {
     readonly bodyDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,9 +123,13 @@ export namespace runObservationCycle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly httpStatus: ActionParam.PrimitiveType<'integer'>;
+    readonly observationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly responseStatus: ActionParam.PrimitiveType<'integer'>;
 
     readonly uncertaintyScore?: ActionParam.PrimitiveType<'double'> | null;
 
@@ -117,7 +141,7 @@ export namespace runObservationCycle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty.
+     * Performs one bounded GET against the x402.nexus QR capabilities endpoint and records status, body digest, timestamp, and uncertainty.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runObservationCycle.Params,
@@ -132,21 +156,24 @@ export namespace runObservationCycle {
 }
 
 /**
- * Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty.
+ * Performs one bounded GET against the x402.nexus QR capabilities endpoint and records status, body digest, timestamp, and uncertainty.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} bodyDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} httpStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [observationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} responseStatus
  * @param {ActionParam.PrimitiveType<"double">} [uncertaintyScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace runObservationCycle {
 export interface runObservationCycle extends ActionDefinition<runObservationCycle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runObservationCycle';
-    description: 'Execute a bounded GET observation against an endpoint and record status, digest, and uncertainty.';
+    description: 'Performs one bounded GET against the x402.nexus QR capabilities endpoint and records status, body digest, timestamp, and uncertainty.';
     displayName: 'Run Observation Cycle';
     modifiedEntities: {
       ObservationCycle: {

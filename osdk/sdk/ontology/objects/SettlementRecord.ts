@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MerchantPilot } from './MerchantPilot.js';
 import type { IssuanceCommand } from './IssuanceCommand.js';
+import type { TerminalDevice } from './TerminalDevice.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,43 +18,46 @@ import type {
 
 export namespace SettlementRecord {
   export type PropertyKeys =
-    | 'amountUsdc'
+    | 'canonicalTargetId'
+    | 'confirmed'
     | 'createdAt'
-    | 'customerWalletHash'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'merchantPilotId'
-    | 'settledAt'
-    | 'txHash'
+    | 'network'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settlementTimestamp'
+    | 'transactionHash'
     | 'updatedAt'
+    | 'usdcAmount'
     | 'validationDigest';
 
   export interface Links {
     readonly issuanceCommands: IssuanceCommand.ObjectSet;
-    readonly merchantPilot: $SingleLinkAccessor<MerchantPilot>;
+    readonly terminalDevice: $SingleLinkAccessor<TerminalDevice>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AmountUsdc'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly amountUsdc: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Confirmed'
+     */
+    readonly confirmed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CustomerWalletHash'
-     */
-    readonly customerWalletHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,27 +85,45 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'MerchantPilotId'
+     *   display name: 'Network'
      */
-    readonly merchantPilotId: $PropType['string'] | undefined;
+    readonly network: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettledAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly settledAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TxHash'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly txHash: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementTimestamp'
+     */
+    readonly settlementTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransactionHash'
+     */
+    readonly transactionHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UsdcAmount'
+     */
+    readonly usdcAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     strictProps: SettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementRecord';
-    description: 'An on-chain Base USDC settlement event recorded by the Nexus after customer wallet approval.';
+    description: 'An on-chain or off-chain settlement event recorded by the Nexus when a customer approves Base USDC payment via QR.';
     displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       issuanceCommands: $ObjectMetadata.Link<IssuanceCommand, true>;
-      merchantPilot: $ObjectMetadata.Link<MerchantPilot, false>;
+      terminalDevice: $ObjectMetadata.Link<TerminalDevice, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +185,21 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AmountUsdc'
+       *   display name: 'CanonicalTargetId'
        */
-      amountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Confirmed'
+       */
+      confirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CustomerWalletHash'
-       */
-      customerWalletHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +227,45 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MerchantPilotId'
+       *   display name: 'Network'
        */
-      merchantPilotId: $PropertyDef<'string', 'nullable', 'single'>;
+      network: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettledAt'
+       *   display name: 'OntologyVerificationState'
        */
-      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TxHash'
+       *   display name: 'RepositoryAnchorId'
        */
-      txHash: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementTimestamp'
+       */
+      settlementTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransactionHash'
+       */
+      transactionHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UsdcAmount'
+       */
+      usdcAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

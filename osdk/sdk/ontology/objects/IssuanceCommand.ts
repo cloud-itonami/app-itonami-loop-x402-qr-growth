@@ -18,16 +18,17 @@ import type {
 
 export namespace IssuanceCommand {
   export type PropertyKeys =
-    | 'acknowledged'
-    | 'claimedAt'
-    | 'commandPayload'
+    | 'canonicalTargetId'
+    | 'claimTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'settlementRecordId'
-    | 'terminalId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settlementAmount'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -40,21 +41,15 @@ export namespace IssuanceCommand {
     /**
      *   property status: active
      *
-     *   display name: 'Acknowledged'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly acknowledged: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClaimedAt'
+     *   display name: 'ClaimTimestamp'
      */
-    readonly claimedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CommandPayload'
-     */
-    readonly commandPayload: $PropType['string'] | undefined;
+    readonly claimTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +83,27 @@ export namespace IssuanceCommand {
     /**
      *   property status: active
      *
-     *   display name: 'SettlementRecordId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly settlementRecordId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TerminalId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly terminalId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementAmount'
+     */
+    readonly settlementAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +146,7 @@ export interface IssuanceCommand extends $ObjectTypeDefinition {
     strictProps: IssuanceCommand.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IssuanceCommand';
-    description: 'A stable issuance command claimed by an authenticated terminal after settlement confirmation.';
+    description: 'A stablecoin issuance command claimed by an authenticated terminal after settlement confirmation, binding the command to a validation digest.';
     displayName: 'Issuance Command';
     icon: {
       type: 'blueprint';
@@ -148,10 +155,10 @@ export interface IssuanceCommand extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       settlementRecord: $ObjectMetadata.Link<SettlementRecord, false>;
@@ -164,21 +171,15 @@ export interface IssuanceCommand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Acknowledged'
+       *   display name: 'CanonicalTargetId'
        */
-      acknowledged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClaimedAt'
+       *   display name: 'ClaimTimestamp'
        */
-      claimedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CommandPayload'
-       */
-      commandPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      claimTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +213,27 @@ export interface IssuanceCommand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SettlementRecordId'
+       *   display name: 'OntologyVerificationState'
        */
-      settlementRecordId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TerminalId'
+       *   display name: 'RepositoryAnchorId'
        */
-      terminalId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementAmount'
+       */
+      settlementAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
